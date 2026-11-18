@@ -1,0 +1,10 @@
+using RetroGames.Model.Model;
+using RetroGames.WebApi.ApiModels;
+namespace RetroGames.WebApi.Mappers;
+public static class CondicaoJogoMapper
+{
+    public static ListarCondicaoJogoResponseApiModel ParaResponse(this CondicaoJogo entidade) => new()
+    {
+        Id = entidade.Id, Descricao = entidade.Descricao
+    };
+}
