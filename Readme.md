@@ -11,7 +11,9 @@ Projeto acadêmico individual de **Adauclever Pacheco Lino**, desenvolvido confo
 | Aula 1 | Solução .NET com seis projetos, frontend React/Vite, estrutura do banco, dados de exemplo, consultas SQL e modelos de domínio. |
 | Aula 2 | Base ADO.NET, repositórios de plataformas, jogos, vínculos jogo-gênero, gêneros e condições, com interfaces e `RepositorySet`. |
 
-As regras de negócio, os endpoints da API, a autenticação e as telas do catálogo serão desenvolvidos nas próximas etapas. O frontend está no modelo inicial do Vite. O projeto xUnit está configurado, ainda sem testes unitários.
+Aula 3: Services de plataformas, jogos, gêneros e condições, regras de negócio, composição com LINQ e transações de jogo e gêneros.
+
+Aula 4: seis rotas GET, filtros e paginação do catálogo, envelopes de resposta, tratamento global de erros e Swagger. Autenticação, endpoints de gravação e telas do catálogo pertencem às próximas etapas; o frontend permanece no modelo inicial do Vite.
 
 ## Tecnologias e arquitetura
 
@@ -19,9 +21,9 @@ As regras de negócio, os endpoints da API, a autenticação e as telas do catá
 - ADO.NET com MySqlConnector 2.6.2.
 - MySQL 8 com Docker Compose.
 - React 19, Vite 8 e JavaScript.
-- xUnit v3 para os testes unitários das próximas etapas.
+- xUnit v3 e Moq para testes unitários.
 
-A arquitetura prevista segue o fluxo **Controller → Service → Repository → MySQL**. Os Repositories executam SQL parametrizado e consultam uma tabela por vez. As regras de negócio e a composição dos dados com LINQ pertencem ao Service.
+A arquitetura segue o fluxo **Controller → Service → Repository → MySQL**. Os Repositories executam SQL parametrizado e consultam uma tabela por vez. As regras de negócio e a composição dos dados com LINQ pertencem ao Service.
 
 ```text
 Backend/
@@ -76,11 +78,24 @@ npm run dev
 
 Acesse [localhost:5173](http://localhost:5173). Para compilar o frontend, execute `npm run build`.
 
-A estrutura inicial da API pode ser iniciada a partir da raiz:
+Inicie a API a partir da raiz:
 
 ```bash
 dotnet run --project Backend/RetroGames.WebApi --urls http://localhost:5080
 ```
+
+Acesse [Swagger](http://localhost:5080/swagger) em ambiente Development.
+
+| Método | Rota | Resultado |
+| --- | --- | --- |
+| GET | `/api/Plataforma` | Lista de plataformas |
+| GET | `/api/Plataforma/{id}` | Detalhe da plataforma |
+| GET | `/api/Genero` | Lista de gêneros |
+| GET | `/api/CondicaoJogo` | Lista de condições |
+| GET | `/api/Jogo` | Catálogo público paginado |
+| GET | `/api/Jogo/{id}` | Detalhe do jogo ativo |
+
+O catálogo aceita `busca`, `idPlataforma`, `idGenero`, `pagina` e `tamanhoPagina` (padrão: página 1, 12 itens). As respostas usam `responseCode`, `errorMessage` e, quando há conteúdo, `data`. Os erros de negócio seguem os códigos 7–13 da especificação de arquitetura; plataforma inexistente retorna 404/código 7 e jogo inexistente ou inativo retorna 404/código 10.
 
 ## Banco de dados
 
@@ -107,7 +122,20 @@ O primeiro comando requer Python 3 e verifica consultas, restrições de integri
 
 A solução .NET e o frontend foram compilados com sucesso. As consultas foram verificadas pelo cliente MySQL no Docker e conferidas pelo estudante no MySQL Workbench em 08/11/2026. O acompanhamento detalhado está em [Progresso das aulas](docs/PROGRESSO_AULAS.md), e as funcionalidades previstas estão nas [Issues](https://github.com/Adauclever/RetroGames-Individual/issues).
 
-O andamento das tarefas está no [quadro do projeto](https://github.com/users/Adauclever/projects/1), com as funcionalidades previstas e os registros de implementação das Aulas 1 e 2.
+O quadro de tarefas está no [quadro do projeto](https://github.com/users/Adauclever/projects/1), com as funcionalidades previstas e os registros de implementação das Aulas 1 e 2.
+
+## Testes das Aulas 3 e 4
+
+```powershell
+dotnet test Backend/RetroGames.sln
+dotnet run --project scripts/VerificarServicos
+# Com a API em execução, em outro terminal PowerShell 7:
+pwsh -File scripts/VerificarApi.ps1
+```
+
+São 31 testes unitários e 12 verificações dos Services com MySQL, incluindo reversão de gravações quando a inclusão de gêneros falha. As verificações HTTP cobrem as seis rotas, paginação, filtros, visibilidade e respostas de erro. O teste dos Services reverte os dados temporários.
+
+O script `scripts/database/03_corrigir_acentuacao_generos.sql` corrige dois nomes de gêneros caso tenham sido importados com codificação duplicada. Ele é idempotente e integra a inicialização de novos volumes; em bancos existentes, execute-o uma vez no Workbench.
 
 ## Desenvolvimento
 
