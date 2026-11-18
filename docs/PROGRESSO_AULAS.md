@@ -1,4 +1,4 @@
-# Progresso das aulas — atualizado em 08/11/2026
+# Progresso das aulas — atualizado em 18/11/2026
 
 ## Aula 1
 
@@ -26,6 +26,35 @@
 - `python scripts/validar_banco.py`: integridade e contagens confirmadas.
 - `dotnet run --project scripts/VerificarRepositorios`: 32 verificações passaram; sem dados temporários restantes.
 - `scripts/consultas/03_repositories.sql`: executado no cliente MySQL com sucesso.
-- Projeto xUnit alinhado à especificação v3; ainda sem testes unitários de Service/Controller, que não foram implementados nestas aulas.
+- Na entrega das Aulas 1 e 2, o projeto xUnit estava preparado, sem testes de Services/Controllers. Os testes das etapas seguintes estão registrados abaixo.
 
 As verificações automatizadas foram executadas pela linha de comando. Em 08/11/2026, o estudante confirmou a conclusão da conferência no MySQL Workbench: conexão, estrutura das tabelas, contagens, consultas das duas aulas, testes de integridade e preservação dos dados após rollback. Essa conferência manual foi informada pelo estudante; não foi executada pelo assistente. O quadro de tarefas está criado e público.
+
+## Aula 3 — implementação e validação concluídas em 18/11/2026
+
+1. BusinessErrors e BusinessRuleException com catálogo centralizado. Conforme decisão do estudante, os códigos e status seguem a especificação anterior: 7–13, em vez de 100–105 dos roteiros novos. Formato/faixa inválidos usam o código 3 já previsto na especificação.
+2. PlataformaService: listagem, busca, normalização do nome, unicidade (incluindo concorrência), alteração ignorando o próprio id e bloqueio de exclusão com jogos.
+3. GeneroService e CondicaoJogoService, cada um com interface e acesso ao RepositorySet.
+4. JogoService: composição com LINQ e quatro consultas de apoio por página, filtro por gênero, validação de referências, inserção e alteração com TransactionScope, substituição de vínculos e desativação lógica. Jogos inativos não aparecem na consulta pública.
+
+## Aula 4 — implementação e validação concluídas em 18/11/2026
+
+1. DotNetEnv, OpenAPI e Swagger UI; injeção de dependências, RepositoryConfig singleton e repositórios/Services scoped. API na porta 5080. A inicialização sem connection string foi testada em diretório isolado e recusada com mensagem clara, preservando o .env original.
+2. Envelopes, ApiModel, mapper e duas rotas GET de plataformas.
+3. GlobalExceptionHandler: erros de negócio mantêm status/código; falhas inesperadas retornam 500/código 1, com detalhes somente no log. MySQL foi parado para a conferência e reiniciado com saúde confirmada.
+4. Controllers, ApiModels e mappers de gêneros e condições.
+5. Catálogo GET com busca, plataforma, gênero, paginação padrão 1/12, filtros combinados e detalhe com referências. Sem endpoints de gravação, autenticação ou parâmetro público para incluir inativos.
+
+## Evidências das Aulas 3 e 4
+
+- Solução compilada e 31 testes xUnit/Moq aprovados, sem avisos ou erros na execução final.
+- 32 verificações dos Repositories aprovadas novamente.
+- 12 verificações dos Services no MySQL: sucesso, desativação e rollback real de inserção/alteração após falha proposital ao gravar vínculos. Dados temporários revertidos.
+- 62 verificações HTTP aprovadas pelo script `scripts/VerificarApi.ps1`: seis rotas GET, envelopes, filtros isolados/combinados, páginas sem repetição, acentuação, inativos e erros 400/404.
+- Swagger aberto no navegador com as seis rotas; chamadas detalhadas verificadas por HTTP automatizado, sem simular cliques no botão Execute para cada cenário.
+- Indisponibilidade do banco confirmou resposta genérica 500 e exceção completa no log da API.
+- Nova migração idempotente corrigiu a codificação duplicada dos gêneros Ação e Estratégia; scripts anteriores preservados.
+
+### Conferência do quadro
+
+Os cartões das Aulas 1 e 2 foram conferidos anteriormente. A atualização dos cartões das Aulas 3 e 4 no GitHub Projects ainda precisa ser conferida pelo estudante; a credencial disponível não tem permissão de Projects. Essa pendência de organização não altera o resultado dos testes acima.

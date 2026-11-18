@@ -2,22 +2,19 @@
 
 Responsável: Adauclever Pacheco Lino.
 Repositório: https://github.com/Adauclever/RetroGames-Individual
-Histórico Git independente, branch main. O trabalho do grupo permanece no repositório original.
-Seguir AGENTS.md da raiz e a especificação do professor.
+Pasta: C:\Users\adauc\OneDrive\Documentos\RetroGames-Individual
+Branch main, Git independente do projeto de grupo. Seguir AGENTS.md e a especificação do professor.
 
-## Estado em 08/11/2026
+## Estado em 18/11/2026
 
-Aula 1: solução de seis projetos net10.0, referências, React 19/Vite 8 em JavaScript, sete tabelas, dados de exemplo, consultas e modelos implementados.
-Aula 2: base ADO.NET e cinco Repositories, interfaces e RepositorySet implementados. MySqlConnector 2.6.2 apenas no projeto Repository.
-xUnit v3 3.0.0 preparado; ainda não há testes unitários de Service/Controller.
-Banco individual no Docker, MySQL 8, host localhost:3307, schema retrogames_individual. Scripts de inicialização rodam somente na primeira criação do volume.
-Segredo gerado localmente no .env; não imprimir nem versionar. .env.example contém apenas placeholder.
-API sem endpoints de negócio e sem carregamento de .env; essa configuração pertence à aula futura.
-Frontend é o modelo inicial oficial do Vite.
+Aulas 1 e 2 implementadas e verificadas; conferência manual do Workbench informada pelo estudante em 08/11/2026.
+Aula 3: quatro Services/interfaces, BusinessErrors/BusinessRuleException, composição LINQ, regras e transações.
+Aula 4: API de leitura com seis rotas GET, filtros/paginação, mappers, envelopes, handler global e Swagger em localhost:5080/swagger (Development).
+Decisão expressa do estudante: códigos 7–13 da especificação antiga, referências inválidas de jogos HTTP 400. Não trocar por 100–105. Validação de formato/faixa usa o código 3 existente.
+Sem autenticação ou gravação HTTP: pertencem às próximas aulas. Frontend permanece o template Vite.
 
-## Validação e pendências
+Banco Docker MySQL8 em localhost:3307, schema retrogames_individual. .env ignorado contém segredo; nunca imprimir ou versionar. Scripts iniciais só rodam em volume novo. Migração 03 corrige apenas dois nomes de gêneros com codificação duplicada; já aplicada no banco local.
 
-Build .NET sem erros/avisos, build Vite, cinco testes de integridade e 32 verificações de integração passaram. Verificações automatizadas executadas pelo cliente MySQL do Docker. Em 08/11/2026, o estudante confirmou a conclusão da conferência manual no Workbench, incluindo estrutura, consultas, integridade e contagens finais.
-Quadro público https://github.com/users/Adauclever/projects/1 conferido: seis Issues de funcionalidades em Todo e dois cartões das aulas em Done. Conferir docs/PROGRESSO_AULAS.md antes de afirmar que todos os itens formais foram concluídos.
-A inspeção do Table Inspector foi confirmada pelo estudante em 08/11/2026. A instalação de VS Code/C# Dev Kit não foi inspecionada pelo assistente.
-Próxima aula: Services e regras de negócio, de acordo com novo roteiro fornecido pelo estudante.
+Validação final: 31 testes unitários, 32 verificações de Repositories, 12 de Services com rollback real e 62 HTTP aprovados. Falta de configuração e banco indisponível também testados. Swagger aberto no navegador; testes de rotas executados por HTTP automatizado.
+
+Quadro público: https://github.com/users/Adauclever/projects/1. Cartões das Aulas 3 e 4 precisam de conferência/atualização manual: credencial Git sem escopo Projects. Não afirmar que o quadro foi atualizado. Consultar docs/PROGRESSO_AULAS.md.
