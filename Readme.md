@@ -140,3 +140,9 @@ O script `scripts/database/03_corrigir_acentuacao_generos.sql` corrige dois nome
 ## Desenvolvimento
 
 O projeto utiliza apoio de assistente de código conforme as diretrizes do [AGENTS.md](AGENTS.md). As verificações executadas e as limitações de cada etapa estão documentadas no repositório.
+
+## Aulas 5 a 7
+
+Execute o MySQL individual com `docker compose up -d database`. Configure `AdminInicial__Email` e `AdminInicial__Senha` no arquivo local `.env`. A API cria o primeiro administrador com senha em hash ao iniciar. Rode `dotnet run --project Backend/RetroGames.WebApi --launch-profile http` e consulte o Swagger na porta 5080. Para abrir o catálogo, execute `npm ci` e `npm run dev` na pasta `Front-end/retrogames.web` e abra http://localhost:5173.
+
+No Swagger, use POST em `/api/Autenticacao/login` para iniciar a sessão. Somente administradores podem gravar plataformas e jogos. O catálogo público tem busca, filtros e 12 jogos por página. As respostas de negócio das aulas 5 a 7 usam os códigos 100 a 106.
