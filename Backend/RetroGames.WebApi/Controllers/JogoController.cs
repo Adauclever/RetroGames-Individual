@@ -27,4 +27,29 @@ public class JogoController(IJogoService servico) : ControllerBase
         var jogo = await servico.BuscarPorIdAsync(id);
         return Ok(new RetroGamesResponseApiModel<ListarPorIdJogoResponseApiModel> { Data = jogo.ParaDetalheResponse() });
     }
+    private static RetroGames.Model.Model.Jogo Mapear(InserirJogoRequestApiModel r, int id) => new()
+    {
+        Id = id, Nome = r.Nome, Descricao = r.Descricao, AnoLancamento = r.AnoLancamento, Preco = r.Preco, Estoque = r.Estoque, IdPlataforma = r.IdPlataforma, IdCondicaoJogo = r.IdCondicaoJogo
+    };
+    [HttpPost]
+    public async Task<IActionResult> Inserir(InserirJogoRequestApiModel r)
+    {
+        var criado = await servico.InserirAsync(Mapear(r, 0), r.IdsGeneros);
+        var resposta = await servico.BuscarPorIdAsync(criado.Id);
+        return CreatedAtAction(nameof(ListarPorId), new { id = criado.Id }, Envelope.Sucesso(resposta.ParaDetalheResponse()));
+    }
+    [HttpPut("{id:int}")]
+    public async Task<IActionResult> Alterar(int id, AlterarJogoRequestApiModel r)
+    {
+        var modelo = Mapear(r, id);
+        modelo.Ativo = r.Ativo;
+        await servico.AlterarAsync(modelo, r.IdsGeneros);
+        return Ok(Envelope.Sucesso(modelo));
+    }
+    [HttpDelete("{id:int}")]
+    public async Task<IActionResult> Excluir(int id)
+    {
+        await servico.DesativarAsync(id);
+        return Ok(Envelope.Sucesso());
+    }
 }

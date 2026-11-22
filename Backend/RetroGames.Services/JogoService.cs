@@ -61,7 +61,6 @@ public class JogoService(IRepositorySet repositorio) : IJogoService
         await ValidarReferenciasAsync(jogo, idsGeneros);
         jogo.Nome = jogo.Nome.Trim();
         jogo.Cadastro = atual.Cadastro;
-        jogo.Ativo = atual.Ativo;
         var opcoesTransacao = new TransactionOptions
         {
             IsolationLevel = IsolationLevel.ReadCommitted,
