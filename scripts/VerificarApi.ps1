@@ -14,9 +14,21 @@ function Consultar([string]$Rota, [int]$Status = 200, [int]$Codigo = 0) {
 }
 Conferir ((Invoke-WebRequest "$BaseUrl/swagger/index.html").StatusCode -eq 200) 'Swagger indisponível'
 $descricao = Invoke-RestMethod "$BaseUrl/openapi/v1.json"
-Conferir (@($descricao.paths.PSObject.Properties).Count -eq 6) 'Esperadas seis rotas'
-foreach ($rota in $descricao.paths.PSObject.Properties) {
-    Conferir (($rota.Value.PSObject.Properties.Name -join ',') -eq 'get') 'Aula 4 expõe somente GET'
+$contrato = @{
+    '/api/Plataforma' = 'get','post'
+    '/api/Plataforma/{id}' = 'get','put','delete'
+    '/api/Jogo' = 'get','post'
+    '/api/Jogo/{id}' = 'get','put','delete'
+    '/api/Genero' = 'get'
+    '/api/CondicaoJogo' = 'get'
+    '/api/Autenticacao/login' = 'post'
+    '/api/Autenticacao/logout' = 'post'
+    '/api/Autenticacao/eu' = 'get'
+}
+foreach ($rota in $contrato.Keys) {
+    foreach ($metodo in $contrato[$rota]) {
+        Conferir ($metodo -in $descricao.paths.$rota.PSObject.Properties.Name) "Operação ausente em $rota ($metodo)"
+    }
 }
 Conferir (@(Consultar '/api/Plataforma').Count -eq 6) 'Seis plataformas'
 Conferir ((Consultar '/api/Plataforma/1').nome -eq 'NES') 'Detalhe da plataforma'
