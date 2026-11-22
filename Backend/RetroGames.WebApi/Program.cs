@@ -1,3 +1,9 @@
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
+using RetroGames.Model.Model;
+using RetroGames.Repository;
+using RetroGames.Services;
 using FluentValidation;
 using RetroGames.WebApi;
 using Microsoft.AspNetCore.Mvc;
@@ -29,8 +35,29 @@ construtor.Services.AddOpenApi();
 construtor.Services.AddExceptionHandler<GlobalExceptionHandler>();
 construtor.Services.AddProblemDetails();
 
+construtor.Services.AddScoped<IUsuarioRepository, UsuarioRepository>();
+construtor.Services.AddScoped<IAutenticacaoService, AutenticacaoService>();
+construtor.Services.AddScoped<IPasswordHasher<Usuario>, PasswordHasher<Usuario>>();
+construtor.Services.AddHttpContextAccessor();
+construtor.Services.AddScoped<IUsuarioAtualService, UsuarioAtualService>();
+construtor.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme).AddCookie(o =>
+{
+    o.Cookie.Name = "retrogames.sessao";
+    o.Cookie.HttpOnly = true;
+    o.Cookie.SameSite = SameSiteMode.Strict;
+    o.ExpireTimeSpan = TimeSpan.FromHours(2);
+    o.SlidingExpiration = true;
+    o.Events.OnRedirectToLogin = c => Responder(c.HttpContext, 401, ResponseCodes.NAO_AUTENTICADO);
+    o.Events.OnRedirectToAccessDenied = c => Responder(c.HttpContext, 403, ResponseCodes.ACESSO_NEGADO);
+});
+
 var aplicacao = construtor.Build();
+using (var escopo = aplicacao.Services.CreateScope())
+{
+    await escopo.ServiceProvider.GetRequiredService<IAutenticacaoService>().GarantirAdministradorInicialAsync(construtor.Configuration["AdminInicial:Email"], construtor.Configuration["AdminInicial:Senha"]);
+}
 aplicacao.UseExceptionHandler();
+aplicacao.UseAuthentication();
 if (aplicacao.Environment.IsDevelopment())
 {
     aplicacao.MapOpenApi();
@@ -38,3 +65,9 @@ if (aplicacao.Environment.IsDevelopment())
 }
 aplicacao.MapControllers();
 aplicacao.Run();
+
+static Task Responder(HttpContext contexto,int status,(int Code,string DefaultMessage) erro)
+{
+    contexto.Response.StatusCode=status;
+    return contexto.Response.WriteAsJsonAsync(new Envelope(erro.Code,null,erro.DefaultMessage));
+}
