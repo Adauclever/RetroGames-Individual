@@ -8,7 +8,7 @@ namespace RetroGames.WebApi.UnitTests;
 public class GlobalExceptionHandlerTests
 {
     [Theory]
-    [InlineData(true, 404, 7)]
+    [InlineData(true, 404, 100)]
     [InlineData(false, 500, 1)]
     public async Task RespondeEnvelopeSemDetalhesInternos(bool negocio, int status, int codigo)
     {

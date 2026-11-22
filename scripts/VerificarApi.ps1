@@ -20,7 +20,7 @@ foreach ($rota in $descricao.paths.PSObject.Properties) {
 }
 Conferir (@(Consultar '/api/Plataforma').Count -eq 6) 'Seis plataformas'
 Conferir ((Consultar '/api/Plataforma/1').nome -eq 'NES') 'Detalhe da plataforma'
-$null = Consultar '/api/Plataforma/99' 404 7
+$null = Consultar '/api/Plataforma/99' 404 100
 $generos = Consultar '/api/Genero'
 Conferir ($generos.Count -eq 8 -and $generos.nome -contains 'Ação') 'Gêneros e acentuação'
 Conferir (@(Consultar '/api/CondicaoJogo').Count -eq 3) 'Três condições'
@@ -38,8 +38,8 @@ Conferir ((Consultar '/api/Jogo?idGenero=9999').totalItens -eq 0) 'Gênero sem j
 Conferir ((Consultar '/api/Jogo?incluirInativos=true').totalItens -eq 19) 'Inativos continuam ocultos'
 $detalhe = Consultar '/api/Jogo/1'
 Conferir ($detalhe.idPlataforma -eq 1 -and $detalhe.generos.Count -eq 2 -and $detalhe.generos[0].id -gt 0) 'Detalhe com referências'
-$null = Consultar '/api/Jogo/2' 404 10
-$null = Consultar '/api/Jogo/9999' 404 10
+$null = Consultar '/api/Jogo/2' 404 103
+$null = Consultar '/api/Jogo/9999' 404 103
 $null = Consultar '/api/Jogo?pagina=0' 400 3
 $null = Consultar '/api/Jogo?tamanhoPagina=0' 400 3
 $null = Consultar '/api/Jogo?pagina=abc' 400 3

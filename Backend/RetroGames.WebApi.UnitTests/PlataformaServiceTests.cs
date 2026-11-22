@@ -18,7 +18,7 @@ public class PlataformaServiceTests
     {
         var (_, servico) = Preparar();
         var erro = await Assert.ThrowsAsync<BusinessRuleException>(() => servico.BuscarPorIdAsync(99));
-        Assert.Equal(7, erro.Erro.Code);
+        Assert.Equal(100, erro.Erro.Code);
     }
     [Fact]
     public async Task InserirNormalizaNomeEDevolveId()
@@ -40,7 +40,7 @@ public class PlataformaServiceTests
         repositorio.Setup(r => r.InserirAsync(It.IsAny<Plataforma>()))
             .ThrowsAsync(new RegistroDuplicadoException(new Exception("Duplicidade")));
         var erro = await Assert.ThrowsAsync<BusinessRuleException>(() => servico.InserirAsync(new() { Nome = "NES" }));
-        Assert.Equal(8, erro.Erro.Code);
+        Assert.Equal(101, erro.Erro.Code);
         repositorio.Verify(r => r.InserirAsync(It.IsAny<Plataforma>()), concorrencia ? Times.Once() : Times.Never());
     }
     [Fact]
@@ -59,7 +59,7 @@ public class PlataformaServiceTests
         repositorio.Setup(r => r.BuscarPorIdAsync(1)).ReturnsAsync(new Plataforma { Id = 1 });
         repositorio.Setup(r => r.AlterarAsync(It.IsAny<Plataforma>())).ThrowsAsync(new RegistroDuplicadoException(new Exception()));
         var erro = await Assert.ThrowsAsync<BusinessRuleException>(() => servico.AlterarAsync(new() { Id = 1, Nome = "NES" }));
-        Assert.Equal(8, erro.Erro.Code);
+        Assert.Equal(101, erro.Erro.Code);
     }
     [Fact]
     public async Task ExcluirComJogosRetornaErro9SemGravar()
@@ -68,7 +68,7 @@ public class PlataformaServiceTests
         repositorio.Setup(r => r.BuscarPorIdAsync(1)).ReturnsAsync(new Plataforma { Id = 1 });
         repositorio.Setup(r => r.PossuiJogosAsync(1)).ReturnsAsync(true);
         var erro = await Assert.ThrowsAsync<BusinessRuleException>(() => servico.ExcluirAsync(1));
-        Assert.Equal(9, erro.Erro.Code);
+        Assert.Equal(102, erro.Erro.Code);
         repositorio.Verify(r => r.ExcluirAsync(It.IsAny<int>()), Times.Never);
     }
     [Fact]

@@ -63,18 +63,18 @@ public class JogoServiceTests
     {
         if (inativo) jogos.Setup(r => r.BuscarPorIdAsync(1)).ReturnsAsync(new Jogo { Id = 1, Ativo = false });
         var erro = await Assert.ThrowsAsync<BusinessRuleException>(() => servico.BuscarPorIdAsync(1));
-        Assert.Equal(10, erro.Erro.Code);
+        Assert.Equal(103, erro.Erro.Code);
     }
     [Theory]
-    [InlineData(11)]
-    [InlineData(12)]
-    [InlineData(13)]
+    [InlineData(104)]
+    [InlineData(105)]
+    [InlineData(106)]
     public async Task ReferenciasInvalidasNaoGravam(int codigo)
     {
         var jogo = Valido();
-        if (codigo == 11) jogo.IdPlataforma = 99;
-        if (codigo == 12) jogo.IdCondicaoJogo = 99;
-        var erro = await Assert.ThrowsAsync<BusinessRuleException>(() => servico.InserirAsync(jogo, codigo == 13 ? [99] : [1]));
+        if (codigo == 104) jogo.IdPlataforma = 99;
+        if (codigo == 105) jogo.IdCondicaoJogo = 99;
+        var erro = await Assert.ThrowsAsync<BusinessRuleException>(() => servico.InserirAsync(jogo, codigo == 106 ? [99] : [1]));
         Assert.Equal(codigo, erro.Erro.Code);
         Assert.Equal(System.Net.HttpStatusCode.BadRequest, erro.Erro.Status);
         jogos.Verify(r => r.InserirAsync(It.IsAny<Jogo>()), Times.Never);
@@ -83,7 +83,7 @@ public class JogoServiceTests
     public async Task GenerosVaziosSaoRecusados()
     {
         var erro = await Assert.ThrowsAsync<BusinessRuleException>(() => servico.InserirAsync(Valido(), []));
-        Assert.Equal(13, erro.Erro.Code);
+        Assert.Equal(106, erro.Erro.Code);
     }
     [Theory]
     [InlineData(0, 1, 1990)]
