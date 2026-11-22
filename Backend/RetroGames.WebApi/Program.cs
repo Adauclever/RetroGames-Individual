@@ -1,3 +1,5 @@
+using FluentValidation;
+using RetroGames.WebApi;
 using Microsoft.AspNetCore.Mvc;
 using RetroGames.WebApi.ApiModels;
 using RetroGames.WebApi.Configuration;
@@ -11,7 +13,8 @@ if (string.IsNullOrWhiteSpace(conexao))
     throw new InvalidOperationException("Configure ConnectionStrings__Default no arquivo .env da raiz do repositório.");
 
 construtor.Services.AddRepositorios(conexao).AddServicosDeNegocio();
-construtor.Services.AddControllers().ConfigureApiBehaviorOptions(opcoes =>
+construtor.Services.AddValidatorsFromAssemblyContaining<Program>();
+construtor.Services.AddControllers(o => o.Filters.Add<FluentValidationFilter>()).ConfigureApiBehaviorOptions(opcoes =>
 {
     opcoes.InvalidModelStateResponseFactory = contexto => new BadRequestObjectResult(
         new RetroGamesResponseApiModel<Dictionary<string, string[]>>
