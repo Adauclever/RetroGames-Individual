@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using RetroGames.Services;
 using RetroGames.WebApi.ApiModels;
@@ -8,6 +9,7 @@ namespace RetroGames.WebApi.Controllers;
 [Route("api/[controller]")]
 public class JogoController(IJogoService servico) : ControllerBase
 {
+    [AllowAnonymous]
     [HttpGet]
     public async Task<ActionResult<RetroGamesResponseApiModel<PaginaResponseApiModel<ListarJogoResponseApiModel>>>> Listar([FromQuery] ListarJogoRequestApiModel modelo)
     {
@@ -21,6 +23,7 @@ public class JogoController(IJogoService servico) : ControllerBase
             }
         });
     }
+    [AllowAnonymous]
     [HttpGet("{id:int}")]
     public async Task<ActionResult<RetroGamesResponseApiModel<ListarPorIdJogoResponseApiModel>>> ListarPorId(int id)
     {
@@ -31,6 +34,7 @@ public class JogoController(IJogoService servico) : ControllerBase
     {
         Id = id, Nome = r.Nome, Descricao = r.Descricao, AnoLancamento = r.AnoLancamento, Preco = r.Preco, Estoque = r.Estoque, IdPlataforma = r.IdPlataforma, IdCondicaoJogo = r.IdCondicaoJogo
     };
+    [Authorize(Policy = "SomenteAdministrador")]
     [HttpPost]
     public async Task<IActionResult> Inserir(InserirJogoRequestApiModel r)
     {
@@ -38,6 +42,7 @@ public class JogoController(IJogoService servico) : ControllerBase
         var resposta = await servico.BuscarPorIdAsync(criado.Id);
         return CreatedAtAction(nameof(ListarPorId), new { id = criado.Id }, Envelope.Sucesso(resposta.ParaDetalheResponse()));
     }
+    [Authorize(Policy = "SomenteAdministrador")]
     [HttpPut("{id:int}")]
     public async Task<IActionResult> Alterar(int id, AlterarJogoRequestApiModel r)
     {
@@ -46,6 +51,7 @@ public class JogoController(IJogoService servico) : ControllerBase
         await servico.AlterarAsync(modelo, r.IdsGeneros);
         return Ok(Envelope.Sucesso(modelo));
     }
+    [Authorize(Policy = "SomenteAdministrador")]
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> Excluir(int id)
     {

@@ -4,7 +4,7 @@ using RetroGames.Repository;
 
 namespace RetroGames.Services;
 
-public class JogoService(IRepositorySet repositorio) : IJogoService
+public class JogoService(IRepositorySet repositorio, IUsuarioAtualService? usuario = null) : IJogoService
 {
     public async Task<(List<JogoDetalheServiceModel> Jogos, int Total)> ListarAsync(ListarJogoServiceModel filtro)
     {
@@ -20,7 +20,7 @@ public class JogoService(IRepositorySet repositorio) : IJogoService
                 .Select(vinculo => vinculo.IdJogo).Distinct().ToArray();
         }
         var pagina = await repositorio.Jogo.ListarAsync(filtro.Busca?.Trim(), filtro.IdPlataforma,
-            ids, false, filtro.Pagina, filtro.TamanhoPagina);
+            ids, filtro.IncluirInativos && usuario?.Administrador == true, filtro.Pagina, filtro.TamanhoPagina);
         return (await MontarDetalhesAsync(pagina.Jogos), pagina.Total);
     }
 
@@ -28,7 +28,7 @@ public class JogoService(IRepositorySet repositorio) : IJogoService
     {
         var jogo = await ObterJogoAsync(id);
         // O detalhe público também respeita a visibilidade do catálogo (RN04).
-        if (!jogo.Ativo) throw new BusinessRuleException(BusinessErrors.JogoNaoEncontrado);
+        if (!jogo.Ativo && usuario?.Administrador != true) throw new BusinessRuleException(BusinessErrors.JogoNaoEncontrado);
         return (await MontarDetalhesAsync([jogo])).Single();
     }
 

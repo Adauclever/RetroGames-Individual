@@ -51,6 +51,11 @@ construtor.Services.AddAuthentication(CookieAuthenticationDefaults.Authenticatio
     o.Events.OnRedirectToAccessDenied = c => Responder(c.HttpContext, 403, ResponseCodes.ACESSO_NEGADO);
 });
 
+construtor.Services.AddAuthorization(o =>
+{
+    o.FallbackPolicy = new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build();
+    o.AddPolicy("SomenteAdministrador", p => p.RequireRole(Perfis.Administrador));
+});
 var aplicacao = construtor.Build();
 using (var escopo = aplicacao.Services.CreateScope())
 {
@@ -60,9 +65,10 @@ aplicacao.UseExceptionHandler();
 aplicacao.UseAuthentication();
 if (aplicacao.Environment.IsDevelopment())
 {
-    aplicacao.MapOpenApi();
+    aplicacao.MapOpenApi().AllowAnonymous();
     aplicacao.UseSwaggerUI(opcoes => opcoes.SwaggerEndpoint("/openapi/v1.json", "RetroGames v1"));
 }
+aplicacao.UseAuthorization();
 aplicacao.MapControllers();
 aplicacao.Run();
 

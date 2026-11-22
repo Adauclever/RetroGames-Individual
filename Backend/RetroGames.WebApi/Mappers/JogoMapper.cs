@@ -5,7 +5,7 @@ public static class JogoMapper
 {
     public static ListarJogoServiceModel ParaService(this ListarJogoRequestApiModel modelo) => new()
     {
-        Busca = modelo.Busca, IdPlataforma = modelo.IdPlataforma, IdGenero = modelo.IdGenero,
+        IncluirInativos = modelo.IncluirInativos, Busca = modelo.Busca, IdPlataforma = modelo.IdPlataforma, IdGenero = modelo.IdGenero,
         Pagina = modelo.Pagina, TamanhoPagina = modelo.TamanhoPagina
     };
     public static ListarJogoResponseApiModel ParaResponse(this JogoDetalheServiceModel detalhe) => new()
